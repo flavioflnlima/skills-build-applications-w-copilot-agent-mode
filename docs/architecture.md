@@ -6,7 +6,7 @@ OctoFit Tracker is a three-tier application for a school fitness program. The st
 
 ## Tier boundaries
 
-- **Presentation tier**: React 19, Vite, React Router, Bootstrap, and a shared API client in `octofit-tracker/frontend/src`.
+- Presentation tier: React 19, Vite, React Router, Bootstrap, and a shared API client in `octofit-tracker/frontend/src`.
 - **Logic tier**: Express and TypeScript routes/services in `octofit-tracker/backend/src` expose `/api/*` behavior on port `8000`.
 - **Data tier**: Mongoose models and seed data in `octofit-tracker/backend/src/models` and `src/scripts/seed.ts` persist to MongoDB on port `27017`.
 
@@ -28,13 +28,13 @@ OctoFit Tracker is a three-tier application for a school fitness program. The st
 
 ## Implementation decisions
 
-- **Presentation tier decision:** implement React pages for each resource on the existing routes, using `src/api/client.ts` for URL construction and `fetch` calls. Each page must explicitly manage loading, success, empty, and error states with accessible text, including `role="status"` and `role="alert"`.
-- **Logic tier decision:** keep Express routes small and delegate validation and business rules to service functions with explicit contracts. IDs and invalid input must be validated before queries to avoid Mongoose cast errors and 500 responses; expected client responses must use deliberate 4xx statuses, and successful operations must use 200 or 201.
-- **Data tier decision:** keep required fields and integrity rules in Mongoose schemas, use the shared database configuration, and do not replace shared connection logic with local connections in services. The seed must use upserts for stable records, preserve data that is not managed fixture data, and reconcile a demo user's previous team membership when moving that fixture.
-- **Activity tracking approach:** validate `userId` and `teamId` as valid ObjectIds and verify that their corresponding user and team exist before creating an activity. The API accepts `type` and `minutes`, calculates `points` deterministically (the initial contract may use minutes as the point base), and sets `occurredAt` when the activity is created. Reference or input failures must produce 4xx responses, never 500 responses caused by cast errors.
-- **Team management approach:** require `name` and `mascot` according to the schemas and contract, default `members` to an empty array, and preserve provided IDs when creating and listing teams. A team without a name must return 400.
-- **Leaderboard approach:** aggregate activity `points` by team, sort by descending total points, and assign sequential ranks starting at 1. For ties, use the team name as a deterministic secondary sort criterion while preserving sequential ranks.
-- **Workout suggestions approach:** find the user by the email route parameter; a nonexistent or unknown email must produce a 4xx response (for example, 404). Derive the preferred focus from the user's goal or recent activity, select workouts whose `focus` matches, and place the matching result first. The suggestion must include a `reason` explaining the match.
+- Presentation tier decision: implement React pages for each resource on the existing routes, using `src/api/client.ts` for URL construction and `fetch` calls. Each page must explicitly manage loading, success, empty, and error states with accessible text, including `role="status"` and `role="alert"`.
+- Logic tier decision: keep Express routes small and delegate validation and business rules to service functions with explicit contracts. IDs and invalid input must be validated before queries to avoid Mongoose cast errors and 500 responses; expected client responses must use deliberate 4xx statuses, and successful operations must use 200 or 201.
+- Data tier decision: keep required fields and integrity rules in Mongoose schemas, use the shared database configuration, and do not replace shared connection logic with local connections in services. The seed must use upserts for stable records, preserve data that is not managed fixture data, and reconcile a demo user's previous team membership when moving that fixture.
+- Activity tracking approach: validate `userId` and `teamId` as valid ObjectIds and verify that their corresponding user and team exist before creating an activity. The API accepts `type` and `minutes`, calculates `points` deterministically (the initial contract may use minutes as the point base), and sets `occurredAt` when the activity is created. Reference or input failures must produce 4xx responses, never 500 responses caused by cast errors.
+- Team management approach: require `name` and `mascot` according to the schemas and contract, default `members` to an empty array, and preserve provided IDs when creating and listing teams. A team without a name must return 400.
+- Leaderboard approach: aggregate activity `points` by team, sort by descending total points, and assign sequential ranks starting at 1. For ties, use the team name as a deterministic secondary sort criterion while preserving sequential ranks.
+- Workout suggestions approach: find the user by the email route parameter; a nonexistent or unknown email must produce a 4xx response (for example, 404). Derive the preferred focus from the user's goal or recent activity, select workouts whose `focus` matches, and place the matching result first. The suggestion must include a `reason` explaining the match.
 
 ## Test plan
 
