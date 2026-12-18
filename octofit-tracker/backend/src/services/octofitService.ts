@@ -89,9 +89,8 @@ export async function suggestWorkouts(userEmail: string) {
   const focus = (recentActivity[0] && activityFocus[recentActivity[0].type]) || user.fitnessGoal;
   const workouts = await Workout.find().lean();
   const matching = workouts.filter((workout) => workout.focus === focus);
-  const suggestions = matching.length > 0 ? [...matching, ...workouts.filter((workout) => workout.focus !== focus)] : workouts;
 
-  return suggestions.map((workout) => ({
+  return matching.map((workout) => ({
     ...workout,
     reason: recentActivity[0]
       ? `Matches ${recentActivity[0].type} activity and ${focus} focus`
